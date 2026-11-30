@@ -1,4 +1,4 @@
-# Good and bad objects for httproute-on-lab-gateway: `just lint` checks that each gets
+# Good and bad objects for httproute-on-lab-gateway: `mise run lint` checks that each gets
 # the result below.
 apiVersion: cli.kyverno.io/v1alpha1
 kind: Test

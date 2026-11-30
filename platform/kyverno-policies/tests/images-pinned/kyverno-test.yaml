@@ -1,4 +1,4 @@
-# Good and bad objects for images-pinned: `just lint` checks that each gets the result
+# Good and bad objects for images-pinned: `mise run lint` checks that each gets the result
 # below.
 apiVersion: cli.kyverno.io/v1alpha1
 kind: Test

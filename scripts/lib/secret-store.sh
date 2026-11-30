@@ -1,7 +1,7 @@
 # The Secret Store (ADR 0003): everything about the OpenBao on the Host that holds the
 # secrets that outlive a Lab: the ones Workloads need, and single sign-on's (ADR 0013).
 # Sourced after lib.sh and lib/host.sh, by host-setup.sh, doctor.sh, up.sh, creds.sh and
-# secret-store.sh, which runs it for `just secret-store`: it adds its steps to the Host's
+# secret-store.sh, which runs it for the `secret-store:` tasks: it adds its steps to the Host's
 # (HOST_STEPS), and gives up.sh secret_store_trust_lab.
 # shellcheck shell=bash
 # shellcheck disable=SC2034  # the variables here are used by the scripts that source this file
@@ -41,7 +41,7 @@ SECRET_STORE_FIREWALL_RULES=(
 )
 
 # After the Host's own steps, in order: the firewall first, so the Secret Store never
-# listens before the LAN is kept out. It never starts at boot: `just start` starts it.
+# listens before the LAN is kept out. It never starts at boot: `mise run start` starts it.
 HOST_STEPS+=(
   secret_store_firewalled root "only the Lab's subnet can reach the Secret Store's port $SECRET_STORE_PORT"
   owner_lingers owner "$LAB_OWNER's user services keep running after you log out (lingering)"
@@ -93,7 +93,7 @@ fix_owner_lingers() {
 secret_store_unseal_key_exists() { [[ -f $SECRET_STORE_UNSEAL_KEY ]]; }
 blocked_secret_store_unseal_key_exists() {
   ! secret_store_unseal_key_exists && [[ -e $SECRET_STORE_DATA ]] &&
-    echo "$SECRET_STORE_DATA exists, but its unseal key doesn't; restore $SECRET_STORE_UNSEAL_KEY from a 'just secret-store backup' archive, or delete $SECRET_STORE_DIR to start over (its secrets are lost)"
+    echo "$SECRET_STORE_DATA exists, but its unseal key doesn't; restore $SECRET_STORE_UNSEAL_KEY from a 'mise run secret-store:backup' archive, or delete $SECRET_STORE_DIR to start over (its secrets are lost)"
 }
 fix_secret_store_unseal_key_exists() {
   changed "Generating the Secret Store's unseal key"
@@ -131,7 +131,7 @@ fix_secret_store_tls_valid() {
 # OpenBao 2.7 has no file storage, so it's single-node Raft: still one data directory.
 secret_store_config() {
   cat <<EOF
-# Written by 'just host setup' (scripts/host-setup.sh); changes here are overwritten.
+# Written by 'mise run host:setup' (scripts/host-setup.sh); changes here are overwritten.
 ui = false
 api_addr = "https://127.0.0.1:8200"
 cluster_addr = "https://127.0.0.1:8201"
@@ -158,10 +158,10 @@ fix_secret_store_config_current() {
 }
 
 # keep-id maps the owner to the image's openbao user (100:1000), so the owner owns
-# every file OpenBao writes, and `just secret-store backup` can read them.
+# every file OpenBao writes, and `mise run secret-store:backup` can read them.
 secret_store_quadlet() {
   cat <<EOF
-# Written by 'just host setup' (scripts/host-setup.sh); changes here are overwritten.
+# Written by 'mise run host:setup' (scripts/host-setup.sh); changes here are overwritten.
 [Unit]
 Description=k3d-lab Secret Store (OpenBao)
 
@@ -178,7 +178,7 @@ PublishPort=$SECRET_STORE_PORT:8200
 # For the bao CLI that scripts/secret-store.sh runs in the container.
 Environment=BAO_ADDR=https://127.0.0.1:8200 BAO_CACERT=/openbao/state/ca.crt
 
-# No [Install] section, so it never starts at boot: 'just start' starts it.
+# No [Install] section, so it never starts at boot: 'mise run start' starts it.
 [Service]
 Restart=always
 EOF
@@ -265,8 +265,8 @@ fix_secret_store_has_kv_mount() {
 # secret_store_bao <bao arguments>: the bao CLI as the Secret Store's root. It runs
 # inside the Secret Store's container, so the Host needs no bao of its own.
 secret_store_bao() {
-  [[ -f $SECRET_STORE_INIT ]] || die "the Secret Store isn't set up yet; run 'just host setup'"
-  secret_store_running || die "the Secret Store isn't running; run 'just start'"
+  [[ -f $SECRET_STORE_INIT ]] || die "the Secret Store isn't set up yet; run 'mise run host:setup'"
+  secret_store_running || die "the Secret Store isn't running; run 'mise run start'"
   # Passed by name, so the token never shows up in the Host's process list.
   BAO_TOKEN=$(yq -p json -o yaml '.root_token' "$SECRET_STORE_INIT") \
     podman exec -i -e BAO_TOKEN "$SECRET_STORE_UNIT" bao "$@"
@@ -275,7 +275,7 @@ secret_store_bao() {
 # Single sign-on's secrets (ADR 0013): the Lab login's password and each OIDC client's
 # secret, at lab/platform/sso/. Generated once and never changed, so the Lab login
 # survives every Lab. Which ones, sso.sh reads from Dex's config, so a new client
-# there gets its secret at the next `just host setup`.
+# there gets its secret at the next `mise run host:setup`.
 DEX_CONFIG=$LAB_ROOT/platform/dex/config.yaml
 
 # sso_secret_read <path under lab/>: prints that secret as `bao kv get -format=json`
@@ -379,7 +379,7 @@ secret_store_backup() {
   [[ ! -d $archive ]] || archive=$archive/k3d-lab-secret-store-$(date +%Y%m%d-%H%M%S).tar.gz
   [[ ! -e $archive ]] || die "$archive already exists"
   [[ -d $(dirname "$archive") ]] || die "$(dirname "$archive") isn't a directory"
-  [[ -f $SECRET_STORE_INIT ]] || die "the Secret Store isn't set up yet; run 'just host setup'"
+  [[ -f $SECRET_STORE_INIT ]] || die "the Secret Store isn't set up yet; run 'mise run host:setup'"
   # Started again however the archiving ends.
   if secret_store_running; then
     log "Stopping the Secret Store"

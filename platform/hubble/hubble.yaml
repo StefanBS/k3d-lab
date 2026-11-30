@@ -32,7 +32,7 @@ spec:
         - {name: hubble-ui, port: 80}
 ---
 # The flow metrics every cilium-agent serves, which the Alloy on its node scrapes. The
-# same as the chart's own, which Cilium can't ship: `just up` installs Cilium before
+# same as the chart's own, which Cilium can't ship: `mise run up` installs Cilium before
 # this CRD exists, and ArgoCD retries this until it does.
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor

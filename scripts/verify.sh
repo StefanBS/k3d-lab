@@ -50,7 +50,7 @@ if since=$(run_since); then diagnose_server succeeded "$since" "$run_start" "dur
 
 # A paused Application drifts from Git on purpose, so its checks may fail.
 while read -r application; do
-  warn "$application is paused, so ArgoCD leaves it as it is and its checks may fail; 'just resume $application' puts Git back"
+  warn "$application is paused, so ArgoCD leaves it as it is and its checks may fail; 'mise run resume $application' puts Git back"
 done < <(paused_applications)
 
 # Chainsaw deletes each check's namespace, chainsaw-<random>, and those the check derives
@@ -90,7 +90,7 @@ fi
 # the root Application says. While it has them, a Demo that's missing fails its checks.
 demos=$(lab_has_demos <<<"$root")
 if [[ $demos != true ]]; then
-  log "The Lab has no Demos, so their checks are skipped; 'just demos on' adds them"
+  log "The Lab has no Demos, so their checks are skipped; 'mise run demos on' adds them"
   deselected+=("!$DEMO_LABEL_KEY")
 fi
 # The checks of a Feature's components, labelled FEATURE_LABEL_KEY with its name, run only
@@ -103,7 +103,7 @@ done
 # The GPU Node routes the Lab's subnet through HOST_LAN_IP, from .env (ADR 0002): only a
 # GPU Node with a Node object has a route to go stale.
 if [[ -n $gpu_node && -n ${HOST_LAN_IP:-} ]] && ! why=$(host_lan_ip_current); then
-  warn "$why: the GPU Node's route to the Lab is stale; run 'just host wizard', then 'just gpu join'"
+  warn "$why: the GPU Node's route to the Lab is stale; run 'mise run host:wizard', then 'mise run gpu:join'"
 fi
 # Go's test runner announces every check as it starts, pauses and resumes it, even with
 # --quiet. The PASS or FAIL for each check says all of that. With pipefail, the

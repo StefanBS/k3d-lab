@@ -41,13 +41,13 @@ else
   warn "below is missing, so verify, 'up --debug' and 'track --debug' record no pressure: sudo dnf install below"
 fi
 
-# Below 15% free, the kubelet deletes unused images, which slows the next `just up`;
+# Below 15% free, the kubelet deletes unused images, which slows the next `mise run up`;
 # below 5%, it evicts pods and taints the node disk-pressure. The k3d Nodes keep their
 # images in Docker's data directory (ADR 0001).
-# Where `just host setup` put it, when Docker CE can't say.
+# Where `mise run host:setup` put it, when Docker CE can't say.
 data_root=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null) || data_root=$DOCKER_DATA_ROOT
 if [[ ! -d $data_root ]]; then
-  warn "Docker's data directory $data_root doesn't exist yet: run 'just host setup'"
+  warn "Docker's data directory $data_root doesn't exist yet: run 'mise run host:setup'"
 else
   read -r avail size < <(df --output=avail,size --block-size=1G "$data_root" | tail -1)
   free_pct=$((100 * avail / size))
@@ -59,7 +59,7 @@ else
 fi
 
 if memory=$(host_memory_short </proc/meminfo); then
-  warn "Host is short on memory: $memory; close what you can before 'just up' or 'just verify'"
+  warn "Host is short on memory: $memory; close what you can before 'mise run up' or 'mise run verify'"
 else
   ok "Host has memory to spare: $memory"
 fi
@@ -74,11 +74,11 @@ if ! lab_exists; then
   fi
 fi
 
-# Every step `just host setup` does, including the ones that need root. ADR 0003: up needs
+# Every step `mise run host:setup` does, including the ones that need root. ADR 0003: up needs
 # the Secret Store, and ESO reads from it in every Lab.
 report_host_steps
 
-# Only the GPU Node recipes need .env's values, which a Lab without the GPU's Feature
+# Only the GPU Node tasks need .env's values, which a Lab without the GPU's Feature
 # never runs (gpu.sh). up reads LAB_WITHOUT the same way, and fails on a name that isn't
 # a Feature.
 if ! left_out=$(without_features "${LAB_WITHOUT-}" 2>&1); then
@@ -88,7 +88,7 @@ fi
 if feature_left_out "$(gpu_feature)" "$left_out"; then
   ok "LAB_WITHOUT in .env leaves out $(gpu_feature), so the Lab needs neither the GPU Node's values in .env nor HOST_LAN_IP"
 elif [[ ! -f $LAB_ENV_FILE ]]; then
-  warn ".env is missing: copy .env.example and fill it in (only the GPU Node recipes need it, and LAB_WITHOUT is optional)"
+  warn ".env is missing: copy .env.example and fill it in (only the GPU Node tasks need it, and LAB_WITHOUT is optional)"
 else
   missing=$(comm -23 <(env_keys "$LAB_ROOT/.env.example") <(env_keys "$LAB_ENV_FILE"))
   if [[ -n $missing ]]; then
@@ -100,7 +100,7 @@ else
   if why=$(host_lan_ip_current); then
     ok "HOST_LAN_IP in .env is the Host's address ($HOST_LAN_IP)"
   else
-    warn "$why: run 'just host wizard' before joining the GPU Node"
+    warn "$why: run 'mise run host:wizard' before joining the GPU Node"
   fi
 fi
 

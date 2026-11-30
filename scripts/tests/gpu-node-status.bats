@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# The Lab line of 'just gpu status' (scripts/lib/gpu-node-status.sh), without a Lab or a
+# The Lab line of 'mise run gpu:status' (scripts/lib/gpu-node-status.sh), without a Lab or a
 # GPU Node: gpu_node_lab_view <Lab exists> <Node object> <agent line>.
 
 setup() {
@@ -44,7 +44,7 @@ expect() {
 }
 
 @test "agent stopped: Left, even while the Lab still says Ready" {
-  local left="Lab: the GPU Node's agent is stopped, as after a reboot, so it's Left; its Node object gpu stays until 'just gpu join'"
+  local left="Lab: the GPU Node's agent is stopped, as after a reboot, so it's Left; its Node object gpu stays until 'mise run gpu:join'"
   expect "$left" true "gpu NotReady" "agent: stopped"
   expect "$left" true "gpu Ready" "agent: stopped"
 }

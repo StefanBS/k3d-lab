@@ -17,4 +17,4 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           version: 2026.11.14
-      - run: just lint
+      - run: mise run lint

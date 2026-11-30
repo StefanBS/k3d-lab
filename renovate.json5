@@ -1,5 +1,5 @@
 // Renovate keeps every pinned version current, one reviewed PR at a time: it never
-// merges anything itself. Each PR runs `just lint`, like any other.
+// merges anything itself. Each PR runs `mise run lint`, like any other.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: ['config:recommended'],
@@ -45,7 +45,7 @@
     {
       description: 'A version on the line below a `# renovate: datasource=... depName=...` comment',
       customType: 'regex',
-      managerFilePatterns: ['/\\.(sh|ya?ml)$/', '/(^|/)Justfile$/'],
+      managerFilePatterns: ['/\\.(sh|ya?ml)$/'],
       matchStrings: [
         '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: versioning=(?<versioning>\\S+))?\\n[^\\n]*[:=]\\s*"?(?<currentValue>[^\\s"]+?)"?\\s*\\n',
       ],
@@ -106,7 +106,7 @@
       groupName: 'Admission policy',
       matchDepNames: ['kyverno', 'aqua:kyverno/kyverno'],
       prBodyNotes: [
-        "**Before merging:** check Kyverno's release notes for changes to `ValidatingPolicy` and to its webhooks' `failurePolicy`, then run `just verify kyverno-healthy policies-enforced` on a Lab built from this branch. The CLI in `mise.toml` should be at the chart's `appVersion`: if this PR moves only one of them, wait for the other's release.",
+        "**Before merging:** check Kyverno's release notes for changes to `ValidatingPolicy` and to its webhooks' `failurePolicy`, then run `mise run verify kyverno-healthy policies-enforced` on a Lab built from this branch. The CLI in `mise.toml` should be at the chart's `appVersion`: if this PR moves only one of them, wait for the other's release.",
       ],
     },
     {
@@ -114,7 +114,7 @@
       groupName: 'Single sign-on',
       matchDepNames: ['ghcr.io/dexidp/dex', 'quay.io/oauth2-proxy/oauth2-proxy'],
       prBodyNotes: [
-        "**Before merging:** run `just verify sso-login` on a Lab built from this branch. `just lint` doesn't sign in.",
+        "**Before merging:** run `mise run verify sso-login` on a Lab built from this branch. `mise run lint` doesn't sign in.",
       ],
     },
     {
@@ -128,12 +128,12 @@
       matchFileNames: ['workloads/comfyui/**'],
       schedule: ['* 0-5 * * 1'],
       prBodyNotes: [
-        "**Before merging:** with the GPU Node Joined (no Lab? `just up` on this branch, then `just gpu join`), run `just comfyui lock` on this branch and push `workloads/comfyui/config/requirements.txt` if it changed. A new image digest can change the lock too. If `pip check` fails, don't merge. Afterwards, `just verify comfyui` checks ComfyUI on the new commit, and `just gpu leave` gives the GPU back.",
+        "**Before merging:** with the GPU Node Joined (no Lab? `mise run up` on this branch, then `mise run gpu:join`), run `mise run comfyui:lock` on this branch and push `workloads/comfyui/config/requirements.txt` if it changed. A new image digest can change the lock too. If `pip check` fails, don't merge. Afterwards, `mise run verify comfyui` checks ComfyUI on the new commit, and `mise run gpu:leave` gives the GPU back.",
       ],
     },
     {
       // ComfyUI's lock (ADR 0007) is one set of packages that pip check passes together,
-      // which `just comfyui lock` regenerates from ComfyUI's own requirements.txt. Bumped
+      // which `mise run comfyui:lock` regenerates from ComfyUI's own requirements.txt. Bumped
       // one by one, its pins break each other.
       matchManagers: ['pip_requirements'],
       matchFileNames: ['workloads/comfyui/config/requirements.txt'],
@@ -156,13 +156,13 @@
     {
       matchDepNames: ['argoproj-labs/rollouts-plugin-trafficrouter-gatewayapi'],
       prBodyNotes: [
-        "**Before merging:** set the plugin's `sha256` in `platform/argo-rollouts/values.yaml` to the new asset's checksum from its GitHub release. The controller refuses the plugin otherwise, and `just lint` doesn't check it.",
+        "**Before merging:** set the plugin's `sha256` in `platform/argo-rollouts/values.yaml` to the new asset's checksum from its GitHub release. The controller refuses the plugin otherwise, and `mise run lint` doesn't check it.",
       ],
     },
     {
       matchDepNames: ['ghcr.io/openbao/openbao'],
       prBodyNotes: [
-        "**Before merging:** check OpenBao's release notes for storage or seal changes. The update reaches the Host only when you re-run `just host setup`, which restarts the Secret Store on the new image.",
+        "**Before merging:** check OpenBao's release notes for storage or seal changes. The update reaches the Host only when you re-run `mise run host:setup`, which restarts the Secret Store on the new image.",
       ],
     },
   ],

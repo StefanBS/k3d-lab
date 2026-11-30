@@ -8,7 +8,7 @@
 #
 # Subcommands:
 #   setup <public key>  Creates the k3dlab user that the Host logs in as. Run once, by
-#                       hand, with sudo as you (just gpu wizard prints how).
+#                       hand, with sudo as you (mise run gpu:wizard prints how).
 #   join                Joins the current Lab. Reads the token from stdin. Cleans up a
 #                       Stale install first, keeping its images unless k3s goes back a
 #                       version.
@@ -207,7 +207,7 @@ write_config() {
   local config
   config=$(
     cat <<EOF
-# Written by k3d-lab's 'just gpu join'; rewritten at every join.
+# Written by k3d-lab's 'mise run gpu:join'; rewritten at every join.
 node-ip: $GPU_NODE_IP
 node-label:
   - $NODE_LABEL
@@ -548,7 +548,7 @@ cmd_run() {
   local image=${1:-}
   [[ -n $image && $# -gt 1 ]] || die "usage: gpu-node.sh run <image> <command>..."
   shift
-  systemctl -q is-active "$K3S_SERVICE" || die "the agent isn't running here: run 'just gpu join' first"
+  systemctl -q is-active "$K3S_SERVICE" || die "the agent isn't running here: run 'mise run gpu:join' first"
   local ctr=("$K3S_BIN" ctr -n "$K3S_IMAGE_NAMESPACE")
   if ! image_present "$image" "${ctr[@]}"; then
     log "Pulling $image"

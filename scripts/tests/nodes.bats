@@ -99,7 +99,7 @@ gpu_nodes() { printf '%s\n' "$@" | jq -s '{"items": .}' | kc_answers get nodes -
   gpu_nodes "$(node gpu True)" "$(node gpu-old False)"
   run gpu_node_object
   [[ $status -eq 2 ]]
-  [[ $output == "the Lab has more than one Node object labelled k3d-lab/gpu: gpu, gpu-old; 'just gpu leave' deletes them" ]]
+  [[ $output == "the Lab has more than one Node object labelled k3d-lab/gpu: gpu, gpu-old; 'mise run gpu:leave' deletes them" ]]
 }
 
 @test "replaced by a join: of two Node objects labelled as the GPU Node, the one not Ready" {
@@ -136,7 +136,7 @@ gpu-old" ]]
   gpu_nodes "$(node gpu True)" "$(node gpu-old False)"
   run gpu_node_unregistered
   [[ $status -eq 0 ]]
-  [[ $output == "the GPU Node: the Lab has more than one Node object labelled k3d-lab/gpu: gpu, gpu-old; 'just gpu leave' deletes them" ]]
+  [[ $output == "the GPU Node: the Lab has more than one Node object labelled k3d-lab/gpu: gpu, gpu-old; 'mise run gpu:leave' deletes them" ]]
 }
 
 @test "join's wait for the GPU Node to register: no Node object labelled as it, pending; one, Ready or not: nothing" {

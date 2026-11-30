@@ -11,7 +11,7 @@ LOCK=$COMFYUI/config/requirements.txt
 
 need_env GPU_NODE_SSH
 gpu_node_reachable ||
-  die "can't log in to the GPU Node as $GPU_NODE_SSH with sudo; is it on, and Joined ('just gpu join')?"
+  die "can't log in to the GPU Node as $GPU_NODE_SSH with sudo; is it on, and Joined ('mise run gpu:join')?"
 
 commit=$(sed -n 's/^COMFYUI_COMMIT=\([0-9a-f]\{40\}\)$/\1/p' "$COMFYUI/config/setup.sh")
 [[ -n $commit ]] || die "can't read COMFYUI_COMMIT from $COMFYUI/config/setup.sh"

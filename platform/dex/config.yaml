@@ -1,7 +1,7 @@
 # Dex's config, with no secret in it: Dex reads the Lab login's hash and each client's
-# secret from its environment (the Secret dex, in dex.yaml). `just host setup` and
-# `just up` read the clients that have a secretEnv from here (scripts/lib/sso.sh), so a
-# new one gets its secret in the Secret Store at the next `just host setup`. It still
+# secret from its environment (the Secret dex, in dex.yaml). `mise run host:setup` and
+# `mise run up` read the clients that have a secretEnv from here (scripts/lib/sso.sh), so a
+# new one gets its secret in the Secret Store at the next `mise run host:setup`. It still
 # needs that secret in Dex's environment, from the ExternalSecret in dex.yaml.
 issuer: https://sso.lab.localhost
 # Dex keeps its signing keys, the logins in progress and the sessions as custom resources

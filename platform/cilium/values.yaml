@@ -1,7 +1,7 @@
 kubeProxyReplacement: true
 # The Server's fixed address on the Lab network: the first container on a fresh
-# 172.28.0.0/16 network, then pinned there by `just up`. Also how the GPU Node reaches
-# the API (ADR 0002). LAB_SERVER_IP in scripts/lib/lab.sh, which `just lint` checks this
+# 172.28.0.0/16 network, then pinned there by `mise run up`. Also how the GPU Node reaches
+# the API (ADR 0002). LAB_SERVER_IP in scripts/lib/lab.sh, which `mise run lint` checks this
 # against.
 k8sServiceHost: 172.28.0.2
 k8sServicePort: 6443
@@ -42,7 +42,7 @@ hubble:
   # Each agent serves metrics of the flows it sees, labelled with the namespaces at
   # both ends. http only counts flows that pass through Cilium's L7 proxy, which only
   # an L7 rule in a network policy sends them through. Alloy scrapes them through the
-  # ServiceMonitor in platform/hubble, not the chart's: `just up` installs Cilium
+  # ServiceMonitor in platform/hubble, not the chart's: `mise run up` installs Cilium
   # before the ServiceMonitor CRD exists.
   metrics:
     enabled:
@@ -50,7 +50,7 @@ hubble:
       - drop:labelsContext=source_namespace,destination_namespace
       - flow:labelsContext=source_namespace,destination_namespace
       - httpV2:labelsContext=source_namespace,destination_namespace
-# The Lab's Gateway (platform/gateway), whose CRDs `just up` applies before Cilium.
+# The Lab's Gateway (platform/gateway), whose CRDs `mise run up` applies before Cilium.
 # Envoy listens on the Server's own network, which k3d publishes on the Host: there's no
 # LoadBalancer. Only the Server listens, so a Joined GPU Node never opens ports 80 and
 # 443 on the LAN. Changing these means recreating the Lab: cilium-agent only reads them

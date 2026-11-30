@@ -31,7 +31,7 @@ gpu_node_object() {
   }
   names=$(jq -r '.items | select(length > 1) | map(.metadata.name) | join(", ")' <<<"$listed")
   if [[ -n $names ]]; then
-    echo "the Lab has more than one Node object labelled $GPU_NODE_LABEL_KEY: $names; 'just gpu leave' deletes them" >&2
+    echo "the Lab has more than one Node object labelled $GPU_NODE_LABEL_KEY: $names; 'mise run gpu:leave' deletes them" >&2
     return 2
   fi
   jq -r "$NODE_READY_JQ"'.items[] | "\(.metadata.name) \(if ready then "Ready" else "NotReady" end)"' <<<"$listed"

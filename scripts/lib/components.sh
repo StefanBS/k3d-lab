@@ -15,7 +15,7 @@ component_dirs() {
 }
 
 # The Demos, the Workloads with `role: demo` in their component.yaml, as component_dirs
-# prints them. A Lab has them only when asked for: `just up --demos`, `just demos on`.
+# prints them. A Lab has them only when asked for: `mise run up --demos`, `mise run demos on`.
 demo_dirs() {
   local dir
   while read -r dir; do
@@ -103,7 +103,7 @@ demos_lacking() {
 FEATURE_LABEL_KEY=k3d-lab/feature
 
 # without_features <names>: the Features a Lab is to be built without, from a
-# comma-separated list such as `just up --without` takes, one per line, in the order
+# comma-separated list such as `mise run up --without` takes, one per line, in the order
 # given. `none`, or nothing, is every Feature, so it prints nothing. Fails, saying why on
 # stderr, on a name that isn't a Feature, before anything is built.
 without_features() {
@@ -149,7 +149,7 @@ components_problems() {
 
 # _features_problems <the Features, one per line>: gitops/values.yaml lists each Feature
 # once, and a Lab is built without only Features it lists. `none` is what
-# `just up --without` takes for every Feature, so it can't name one.
+# `mise run up --without` takes for every Feature, so it can't name one.
 _features_problems() {
   local feature known=$1
   for feature in $(sort <<<"$known" | uniq -d); do
@@ -228,7 +228,7 @@ _component_problems() {
     echo "$dir/component.yaml: 'feature' isn't one of gitops/values.yaml's features"
   fi
   # Optional, and only a Demo's: the Features it needs, each one gitops/values.yaml lists.
-  # `just up --demos` and `just demos on` refuse a Lab built without one.
+  # `mise run up --demos` and `mise run demos on` refuse a Lab built without one.
   if [[ $(yq 'has("needs")' "$component") == true ]]; then
     if [[ $(yq '.role' "$component") != demo ]]; then
       echo "$dir/component.yaml: only a Demo (role: demo) sets 'needs'"

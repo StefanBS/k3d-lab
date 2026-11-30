@@ -73,7 +73,7 @@ settle_join() {
   wait_settled 180 --at "$commit" --group platform
 }
 
-# settle_resume <Application>: once 'just resume' has lifted its pause, has ArgoCD compare
+# settle_resume <Application>: once 'mise run resume' has lifted its pause, has ArgoCD compare
 # it with Git now, rather than at its next poll, then waits for it to be Settled.
 settle_resume() {
   local app=$1 commit
@@ -113,7 +113,7 @@ need_none_paused() {
   paused=$(paused_applications) || die "can't read the Lab's AppProjects"
   if (($#)); then paused=$(grep -xF -f <(printf '%s\n' "$@") <<<"$paused" || true); fi
   paused=$(paste -sd' ' <<<"$paused")
-  [[ -z $paused ]] || die "paused, so they'd never be Settled: $paused; 'just resume <name>' each first"
+  [[ -z $paused ]] || die "paused, so they'd never be Settled: $paused; 'mise run resume <name>' each first"
 }
 
 # settle_track <commit>: once the root Application tracks a new revision, at that commit.

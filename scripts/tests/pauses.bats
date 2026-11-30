@@ -8,9 +8,9 @@ setup() {
   load lab
 }
 
-# The deny window 'just pause comfyui' adds, as ArgoCD lists it.
+# The deny window 'mise run pause comfyui' adds, as ArgoCD lists it.
 comfyui_paused='{"kind": "deny", "schedule": "* * * * *", "duration": "1h", "applications": ["comfyui"],
-  "manualSync": false, "description": "just pause"}'
+  "manualSync": false, "description": "mise run pause"}'
 
 # project <syncWindows>: an AppProject, with those sync windows: a JSON array, or "" for
 # none.

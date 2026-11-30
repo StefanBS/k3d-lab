@@ -1,4 +1,4 @@
-# Pausing one Application with 'just pause', resuming it, and which are paused. Sourced by
+# Pausing one Application with 'mise run pause', resuming it, and which are paused. Sourced by
 # lib.sh, and on its own by scripts/tests/, so it sets no shell options and runs nothing
 # when sourced.
 # shellcheck shell=bash
@@ -7,7 +7,7 @@
 # A pause is a deny sync window on the Application's project, for that Application
 # alone: ArgoCD then neither syncs nor self-heals it, so changes made by hand stay. Its
 # description tells it apart from any other window.
-PAUSE_DESCRIPTION="just pause"
+PAUSE_DESCRIPTION="mise run pause"
 
 # paused_applications: prints each paused Application's name, one per line. Fails when
 # the Lab's AppProjects can't be read.

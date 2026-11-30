@@ -24,7 +24,7 @@ burst_file=$burst_dir/stall-probe.burst
 probe=(-n default configmap stall-probe)
 
 [[ $(docker inspect -f '{{.State.Running}}' "$LAB_SERVER" 2>/dev/null) == true ]] ||
-  die "the Server isn't running: 'just up' first"
+  die "the Server isn't running: 'mise run up' first"
 
 # The datastore is on the filesystem under Docker's data root, which only root can write
 # to, so the burst goes elsewhere on the same filesystem.

@@ -30,5 +30,5 @@ need_env() {
 kc() { kubectl --context "$LAB_CONTEXT" "$@"; }
 
 lab_exists() { k3d cluster get "$LAB_NAME" >/dev/null 2>&1; }
-need_lab() { lab_exists || die "no Lab named '$LAB_NAME'; run 'just up'"; }
+need_lab() { lab_exists || die "no Lab named '$LAB_NAME'; run 'mise run up'"; }
 lab_network_exists() { docker network inspect "$LAB_NETWORK" >/dev/null 2>&1; }

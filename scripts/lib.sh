@@ -18,7 +18,7 @@ fi
 export DOCKER_HOST=unix:///var/run/docker.sock
 
 # Machine-specific values, never committed (.env.example lists them). Loaded here, so
-# the scripts see them also when run without just.
+# the scripts see them also when run without mise run.
 LAB_ENV_FILE=$LAB_ROOT/.env
 if [[ -f $LAB_ENV_FILE ]]; then
   set -a

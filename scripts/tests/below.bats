@@ -52,7 +52,7 @@ with_below() {
   unset -f below
   PATH=$BATS_TEST_TMPDIR/no-below run record_pressure
   [[ $status -eq 0 ]]
-  [[ $output == "==> warning: below isn't installed, so this run records no pressure; see 'just doctor'" ]]
+  [[ $output == "==> warning: below isn't installed, so this run records no pressure; see 'mise run doctor'" ]]
   [[ ! -e $STARTED ]]
 }
 

@@ -1,6 +1,6 @@
-# `just verify` runs on Chainsaw
+# `mise run verify` runs on Chainsaw
 
-`just verify` was a bash script that had grown its own test runner: named checks, retries, waiting for pods, and matching status with jsonpath and awk. Almost every Platform component still to come adds checks of the form "resource X reaches state Y" or "a request through Y succeeds". So the checks are now Chainsaw tests, one folder per check under `verify/`, and `scripts/verify.sh` is a thin wrapper around `chainsaw test`.
+`mise run verify` was a bash script that had grown its own test runner: named checks, retries, waiting for pods, and matching status with jsonpath and awk. Almost every Platform component still to come adds checks of the form "resource X reaches state Y" or "a request through Y succeeds". So the checks are now Chainsaw tests, one folder per check under `verify/`, and `scripts/verify.sh` is a thin wrapper around `chainsaw test`.
 
 It was a close call. Chainsaw can't run a step once per node, so every check that runs on every Ready node is still a bash loop (`verify/lib/on-ready-nodes.sh`) inside a `script` step. Chainsaw also has no WARN outcome and can't skip a test based on the Lab's state. Those jobs stay in the wrapper.
 
@@ -18,7 +18,7 @@ It was a close call. Chainsaw can't run a step once per node, so every check tha
     - No Node object for the GPU Node, so it's Left: GPU checks left out, silently.
     - Its Node object Ready, so it's Joined: GPU checks run.
     - Its Node object NotReady (it's off, or Left since a reboot; ADR 0002): GPU checks left out, with a WARN.
-  - It runs only the checks named first, as in `just verify cilium-healthy`, and fails on a name with no folder in `verify/`. Chainsaw itself passes when a filter matches nothing (its regex is matched against `chainsaw/<check>`), so a typo would otherwise look like success.
+  - It runs only the checks named first, as in `mise run verify cilium-healthy`, and fails on a name with no folder in `verify/`. Chainsaw itself passes when a filter matches nothing (its regex is matched against `chainsaw/<check>`), so a typo would otherwise look like success.
   - It passes any other arguments on to Chainsaw, after the check names.
   - It exports what the checks would otherwise copy from Git (`scripts/lib/verify-facts.sh`): each Platform fact as `PLATFORM_FACT_<NAME>`, the namespaces they name as `VERIFY_NS_<NAME>`, and the GPU Node's label. Script steps read the variables, and resources read them through Chainsaw's `env()`. A check's own labels can't be templated, since `--selector` reads them, so lint checks them instead, along with any copy left in `verify/` and any variable read there that isn't exported.
 - **Isolation:** each check runs in its own throwaway namespace and deploys its own probes there, so the checks can run concurrently, and `verify` leaves nothing in the Lab outside Git.

@@ -1,8 +1,8 @@
 # Keeping versions current
 
-Renovate (`renovate.json5`) opens PRs for every pinned version that has a newer release: the charts in `component.yaml`, the k3s image, image tags, the tools in `mise.toml`, CI's actions and mise, GitHub release assets, and the Secret Store's image in `scripts/lib/secret-store.sh`. It groups related updates into one PR, such as Observability or GPU, and lists everything it tracks in its Dependency Dashboard issue. It never merges: every PR runs `just lint`, and waits for you.
+Renovate (`renovate.json5`) opens PRs for every pinned version that has a newer release: the charts in `component.yaml`, the k3s image, image tags, the tools in `mise.toml`, CI's actions and mise, GitHub release assets, and the Secret Store's image in `scripts/lib/secret-store.sh`. It groups related updates into one PR, such as Observability or GPU, and lists everything it tracks in its Dependency Dashboard issue. It never merges: every PR runs `mise run lint`, and waits for you.
 
-A pin in a file Renovate can't read by itself, such as a script, gets a comment on the line above, like the Secret Store's image in `scripts/lib/secret-store.sh`. It works in any `.sh` or YAML file and the Justfile:
+A pin in a file Renovate can't read by itself, such as a script, gets a comment on the line above, like the Secret Store's image in `scripts/lib/secret-store.sh`. It works in any `.sh` or YAML file:
 
 ```bash
 # renovate: datasource=docker depName=<image>
@@ -13,4 +13,4 @@ Groups name their dependencies in `renovate.json5`, so a new component joins one
 
 Renovate is a GitHub app, so enabling it is a step you do yourself, once: install the [Renovate app](https://github.com/apps/renovate) on your account with access to this repo only. With `renovate.json5` already on `main`, it skips its onboarding PR and opens the Dependency Dashboard and the update PRs straight away.
 
-Some updates need more than a merge: the Argo Rollouts Gateway API plugin needs its new `sha256`, and the Secret Store reaches the new image only when you re-run `just host setup`. Their PRs say so. A bump to a tool in `mise.toml` needs `mise install` after you pull it; until then every recipe warns which tools are missing, and `just doctor` fails on them.
+Some updates need more than a merge: the Argo Rollouts Gateway API plugin needs its new `sha256`, and the Secret Store reaches the new image only when you re-run `mise run host:setup`. Their PRs say so. A bump to a tool in `mise.toml` needs `mise install` after you pull it; until then every task warns which tools are missing, and `mise run doctor` fails on them.

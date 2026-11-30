@@ -21,7 +21,7 @@ source "$(dirname "$0")/lib/secret-store.sh"
 # shellcheck source=lib/run-diagnostics.sh
 source "$(dirname "$0")/lib/run-diagnostics.sh"
 
-usage="usage: just up [REVISION=<branch>] [--demos] [--without <Feature>,...|none] [--debug]"
+usage="usage: mise run up [REVISION=<branch>] [--demos] [--without <Feature>,...|none] [--debug]"
 revision=$(git -C "$LAB_ROOT" branch --show-current)
 demos=false
 demos_asked=false
@@ -72,7 +72,7 @@ install_component() {
     --kube-context "$LAB_CONTEXT" --wait --timeout 10m
 }
 
-lab_exists && die "a Lab already exists; run 'just down' first"
+lab_exists && die "a Lab already exists; run 'mise run down' first"
 for feature in "${features_out[@]}"; do
   mapfile -t dirs < <(feature_dirs "$feature")
   log "Leaving out $feature (${dirs[*]##*/}), as $without_from asks"
@@ -81,12 +81,12 @@ if [[ -n $debug ]] && ((${#features_out[@]})); then
   warn "a debugging run without ${features_out[*]} doesn't test all of Git"
   [[ -z $lacking ]] || warn "it builds no Demos, since they need what it leaves out: ${lacking//$'\n'/; }"
 fi
-lab_ca_exists || die "the Lab CA isn't in $LAB_CA_DIR; run 'just host setup'"
-secret_store_unsealed || die "the Secret Store isn't running and unsealed; run 'just start'"
+lab_ca_exists || die "the Lab CA isn't in $LAB_CA_DIR; run 'mise run host:setup'"
+secret_store_unsealed || die "the Secret Store isn't running and unsealed; run 'mise run start'"
 # Before anything is built: without them Dex never starts, and a sync that never ends
 # says nothing of why.
 sso_missing=$(sso_secrets_missing) || die "can't read single sign-on's secrets from the Secret Store"
-[[ -z $sso_missing ]] || die "the Secret Store lacks what single sign-on needs; run 'just host setup'. Missing, under lab/:
+[[ -z $sso_missing ]] || die "the Secret Store lacks what single sign-on needs; run 'mise run host:setup'. Missing, under lab/:
 $sso_missing"
 taken=$(lab_host_ports_taken)
 [[ -z $taken ]] || die "the Lab's Gateway needs these Host ports, but something already listens there:
@@ -102,7 +102,7 @@ if lab_network_exists; then
   # The Server must be the first container on the network to get the address it's then
   # pinned to.
   [[ $(docker network inspect -f '{{len .Containers}}' "$LAB_NETWORK") -eq 0 ]] ||
-    die "network $LAB_NETWORK still has containers attached; run 'just down' first"
+    die "network $LAB_NETWORK still has containers attached; run 'mise run down' first"
 else
   # nat-unprotected: Docker 28+ otherwise drops routed traffic from the GPU Node (ADR 0002).
   docker network create --driver bridge \
@@ -120,15 +120,15 @@ quietly k3d cluster create --config "$LAB_ROOT/k3d/cluster.yaml" \
 
 server_ip=$(lab_server_ip)
 [[ $server_ip == "$LAB_SERVER_IP" ]] ||
-  die "the Server got $server_ip, but Cilium's values expect LAB_SERVER_IP ($LAB_SERVER_IP); run 'just down' and try again"
+  die "the Server got $server_ip, but Cilium's values expect LAB_SERVER_IP ($LAB_SERVER_IP); run 'mise run down' and try again"
 
-# Docker only keeps a container's address across its own restart, such as `just stop`
-# and `just start`, if the address is static; otherwise the k3d Nodes come back in
+# Docker only keeps a container's address across its own restart, such as `mise run stop`
+# and `mise run start`, if the address is static; otherwise the k3d Nodes come back in
 # whichever order they start. k3d only gives addresses on a network it creates itself,
 # which can't be this one (ADR 0002). So each k3d Node is reconnected, stopped, with the
 # address it already has: k3s has already put that address in its certificates.
 # k3d also makes each one restart unless stopped, which Docker does at every boot. The
-# Lab only starts when you ask, with `just start`, so they never restart by themselves.
+# Lab only starts when you ask, with `mise run start`, so they never restart by themselves.
 log "Pinning the k3d Nodes' addresses"
 # Each k3d Node's name and CIDR address, one per line.
 nodes=$(docker network inspect "$LAB_NETWORK" \
