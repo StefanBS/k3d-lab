@@ -20,7 +20,7 @@ main() {
   case $cmd in
     bao) secret_store_bao "$@" ;;
     backup)
-      (($# == 1)) || die "usage: just secret-store backup <directory or archive path>"
+      (($# == 1)) || die "usage: mise run secret-store:backup <directory or archive path>"
       secret_store_backup "$1"
       ;;
     trust-lab)

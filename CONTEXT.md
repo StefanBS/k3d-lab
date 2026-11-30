@@ -69,7 +69,7 @@ A group of Platform components that a new Lab installs together, after the Waves
 _Avoid_: stage, phase, tier
 
 **Feature**:
-A set of Platform components or Workloads that a Lab can be built without, such as `admission-policy`, to spare the Host's memory. A Lab has every Feature unless `just up --without` leaves it out, and keeps what it was built with until it's rebuilt. A component in no Feature is in every Lab.
+A set of Platform components or Workloads that a Lab can be built without, such as `admission-policy`, to spare the Host's memory. A Lab has every Feature unless `mise run up --without` leaves it out, and keeps what it was built with until it's rebuilt. A component in no Feature is in every Lab.
 _Avoid_: group (the Platform and the Workloads are the groups), module, profile, add-on
 
 **Workload**:
@@ -85,21 +85,21 @@ A Workload that requests the GPU Node's GPU (`amd.com/gpu`) and tolerates its ta
 _Avoid_: GPU job, GPU app
 
 **Tracked revision**:
-The branch or tag of the Lab's repo that its Platform and Workloads are read from. `just up` sets it, and `just track` changes it.
+The branch or tag of the Lab's repo that its Platform and Workloads are read from. `mise run up` sets it, and `mise run track` changes it.
 _Avoid_: target revision, deployed branch
 
 **Paused**:
-A Workload's or Platform component's state while ArgoCD neither syncs nor self-heals its Application (`just pause`), so changes made by hand to it stay until `just resume` puts Git back.
+A Workload's or Platform component's state while ArgoCD neither syncs nor self-heals its Application (`mise run pause`), so changes made by hand to it stay until `mise run resume` puts Git back.
 _Avoid_: frozen, suspended, detached
 
 **Settled**:
-An Application's state once ArgoCD has synced it at the commit of the Tracked revision and it's Healthy. `just up`, `track`, `demos`, `resume` and `gpu join` each wait for the Applications they change to be Settled.
+An Application's state once ArgoCD has synced it at the commit of the Tracked revision and it's Healthy. `mise run up`, `track`, `demos`, `resume` and `gpu:join` each wait for the Applications they change to be Settled.
 _Avoid_: ready, done, caught up
 
 ### Diagnosing the Server
 
 **Debugging run**:
-A run of `just up` or `just track` given `--debug`, which also records the Pressure and ends with `just verify`. It leaves the same Lab as a regular run.
+A run of `mise run up` or `mise run track` given `--debug`, which also records the Pressure and ends with `mise run verify`. It leaves the same Lab as a regular run.
 _Avoid_: debug mode, verbose run
 
 **Stall**:

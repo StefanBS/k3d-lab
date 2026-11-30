@@ -39,7 +39,7 @@ lab_host_ports_taken() {
 # ADR 0001: Docker CE's data directory, on /home because the root volume is small.
 DOCKER_DATA_ROOT=/home/docker-data
 
-# ADR 0003: the Lab CA, generated once by `just host setup` in the owner's home, outside the
+# ADR 0003: the Lab CA, generated once by `mise run host:setup` in the owner's home, outside the
 # repo, and trusted by the Host through the anchor (Fedora's ca-trust).
 LAB_HOST_DIR=$LAB_OWNER_HOME/.local/share/k3d-lab
 LAB_CA_DIR=$LAB_HOST_DIR/ca
@@ -68,7 +68,7 @@ HOST_STEPS=(
 # What each side runs to fix its steps.
 host_setup_command() {
   case $1 in
-    owner) echo "just host setup" ;;
+    owner) echo "mise run host:setup" ;;
     root) echo "sudo scripts/host-setup.sh" ;;
   esac
 }

@@ -257,27 +257,23 @@ else
   fail "bats found failures (above)"
 fi
 
-log "Recipes"
-# `just --fmt` reads only the file it's given, never the modules that file names.
-for file in Justfile just/*.just; do
-  if just --fmt --check --justfile "$file"; then
-    ok "$file is formatted"
-  else
-    fail "$file isn't formatted; run 'just --fmt --justfile $file'"
+log "Tasks"
+# Each task in mise.toml calls one script, which holds the logic (CODING_STANDARDS.md),
+# so a script renamed or moved can't leave a task behind.
+lint_tasks() {
+  local tasks name runs script before=$fails
+  if ! tasks=$(mise tasks ls --json | jq -re '.[] | [.name, (.run | length), ((.run[0] // "") | split(" ")[0] | if . == "" then "none" else . end)] | @tsv'); then
+    fail "can't read the tasks from 'mise tasks ls --json'"
+    return
   fi
-done
-# `just <module>` runs the module's first recipe, so each module starts with a private
-# one that only lists the others: `just gpu` mustn't start the GPU wizard.
-if ! modules=$(just --dump --dump-format json | jq -re '.modules | to_entries[] | [.key, .value.first // "nothing", .value.source] | @tsv'); then
-  fail "can't read the modules' first recipes from 'just --dump'"
-fi
-while IFS=$'\t' read -r module first source; do
-  if [[ $first == _default ]]; then
-    ok "just $module lists its recipes"
-  else
-    fail "just $module runs '$first'; start $(realpath --relative-to=. "$source") with the _default recipe"
-  fi
-done <<<"$modules"
+  while IFS=$'\t' read -r name runs script; do
+    if ((runs != 1)) || [[ $script != scripts/*.sh || ! -x $script ]]; then
+      fail "task $name runs '$script'; a task runs one executable script in scripts/"
+    fi
+  done <<<"$tasks"
+  ((fails > before)) || ok "every task runs one script"
+}
+lint_tasks
 
 log "Admission policies"
 read_policies
@@ -318,13 +314,13 @@ report_problems "every ApplicationSet leaves out the Features a Lab is built wit
   features_selector_problems "$gitops_without_demos" "$(copy_render gitops-without)"
 
 # Every fact the scripts read from the Platform's values, so a renamed value fails
-# here rather than in the middle of `just up`.
+# here rather than in the middle of `mise run up`.
 log "Platform facts"
 report_problems "every Platform fact resolves, and the pinned ones match their constants (${#PLATFORM_FACTS[@]})" \
   platform_facts_problems
 
 # Chainsaw only checks each file against its schema. The step templates have none, so
-# a broken one shows up when `just verify` loads the checks that use it.
+# a broken one shows up when `mise run verify` loads the checks that use it.
 log "Verify checks"
 # lint_chainsaw <test|configuration> <file>
 lint_chainsaw() {

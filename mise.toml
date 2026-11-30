@@ -1,13 +1,13 @@
-# The Lab's tools, at the versions the Host and CI both use. The scripts put these
-# first on PATH themselves (scripts/lib.sh). Docker CE is the one prerequisite mise
-# doesn't install (ADR 0001).
+# The Lab's tools, at the versions the Host and CI both use, and its tasks: the Lab's
+# interface, as `mise run <task>` (ADR 0015). The scripts also put these tools first on
+# PATH themselves (scripts/lib.sh), so they work when run directly, as with sudo. Docker
+# CE is the one prerequisite mise doesn't install (ADR 0001).
 [tools]
 k3d = "5.9.0"
 # Matches the Lab's Kubernetes version (k3d/cluster.yaml): kubectl supports one minor
 # version of skew either way.
 kubectl = "1.37.3"
 helm = "4.3.2"
-just = "1.59.0"
 yq = "4.54.3"
 # For logic over JSON, such as kubectl -o json: yq's expressions read like jq's but don't
 # behave like them (docs/agents/shell.md).
@@ -16,7 +16,7 @@ shellcheck = "0.11.0"
 # Tests the scripts' logic that needs no Lab (scripts/tests/).
 bats = "1.14.0"
 kubeconform = "0.8.0"
-# Runs `just verify`'s checks (ADR 0004). Not in mise's registry, so named by its aqua package.
+# Runs `mise run verify`'s checks (ADR 0004). Not in mise's registry, so named by its aqua package.
 "aqua:kyverno/chainsaw" = "0.2.15"
 # Tests the admission policies (platform/kyverno-policies/) without a Lab, at the
 # version platform/kyverno/ installs. Named by its aqua package, like chainsaw, so
@@ -25,3 +25,112 @@ kubeconform = "0.8.0"
 # Tests the health checks ArgoCD's values add (platform/argocd/values.yaml) without a
 # Lab, at the ArgoCD version platform/argocd/'s chart installs.
 "aqua:argoproj/argo-cd" = "3.6.3"
+
+# Machine-specific values, never committed (.env.example lists them). Missing is fine.
+[env]
+_.file = ".env"
+
+[settings]
+# Print only the script's own output, not the command each task runs.
+task.quiet = true
+
+# Each task calls one script: the logic lives in scripts/. A task passes its arguments on
+# to the script, which checks them. Tasks run in the repo's root. Every script pins
+# DOCKER_HOST to Docker CE (scripts/lib.sh, ADR 0001), so no task lands on another engine.
+# A part of the Lab with several tasks prefixes them with its name, as `host:setup`.
+
+[tasks.doctor]
+description = "Check that the Host has what the Lab needs"
+run = "scripts/doctor.sh"
+
+[tasks.up]
+description = "Build the Lab from the pushed branch checked out here; REVISION=<branch> picks another, --demos also builds the Demos, --without <Feature>,... leaves Features out, --debug also records and verifies"
+run = "scripts/up.sh"
+
+[tasks.track]
+description = "Point the running Lab at the pushed branch checked out here, or at <branch>; --debug also records and verifies"
+run = "scripts/track.sh"
+
+[tasks.demos]
+description = "Add the Demos to the running Lab, or remove them: `mise run demos on`, `mise run demos off`"
+run = "scripts/demos.sh"
+
+[tasks.pause]
+description = "Stop ArgoCD syncing one Workload or Platform component, so changes made by hand to it stay"
+run = "scripts/pause.sh pause"
+
+[tasks.resume]
+description = "Let ArgoCD sync a paused Workload or Platform component again, putting Git back"
+run = "scripts/pause.sh resume"
+
+[tasks.start]
+description = "Start the stopped Lab and the Secret Store again, as after a reboot: nothing of the Lab starts at boot"
+run = "scripts/start.sh"
+
+[tasks.stop]
+description = "Stop the Lab and the Secret Store, keeping their state, until `mise run start`"
+run = "scripts/stop.sh"
+
+[tasks.down]
+description = "Destroy the Lab, taking a Joined GPU Node back first (the Host's Secret Store, Lab CA and Docker CE are kept)"
+run = "scripts/down.sh"
+
+[tasks.creds]
+description = "Print the Lab's UIs and how to log in to them"
+run = "scripts/creds.sh"
+
+[tasks.verify]
+description = "Check how the running Lab behaves; `mise run verify <check>...` runs only those checks"
+run = "scripts/verify.sh"
+
+[tasks.lint]
+description = "Static checks; needs no Lab"
+run = "scripts/lint.sh"
+
+# The Host: preparing it once
+
+[tasks."host:setup"]
+description = "Prepare the Host once; safe to re-run. Says when to run the root steps yourself"
+run = "scripts/host-setup.sh"
+
+[tasks."host:wizard"]
+description = "Walk through the Host steps only you can do, such as the router's DHCP reservation"
+run = "scripts/host-wizard.sh"
+
+# The Secret Store on the Host (ADR 0003)
+
+[tasks."secret-store:bao"]
+description = "Run the bao CLI against the Secret Store as its root, e.g. `mise run secret-store:bao kv put -mount=lab workloads/<workload>/<key> <field>=<value>`"
+run = "scripts/secret-store.sh bao"
+
+[tasks."secret-store:backup"]
+description = "Archive the Secret Store's data, unseal key and root token into a directory or to an archive path"
+run = "scripts/secret-store.sh backup"
+
+# The GPU Node: lending it to the Lab and taking it back (ADRs 0002 and 0005)
+
+[tasks."gpu:wizard"]
+description = "Walk through the GPU Node step only you can do: creating the user the Host logs in as"
+run = "scripts/gpu-wizard.sh"
+
+[tasks."gpu:join"]
+description = "Lend the GPU Node to the Lab; eviction=<size> sets its free-disk threshold (20Gi)"
+run = "scripts/gpu.sh join"
+
+[tasks."gpu:leave"]
+description = "Take the GPU Node back, keeping its install; `mise run gpu:leave purge` removes that too"
+run = "scripts/gpu.sh leave"
+
+[tasks."gpu:status"]
+description = "Show the GPU Node's state, in the Lab and on the machine"
+run = "scripts/gpu.sh status"
+
+[tasks."gpu:ssh"]
+description = "Run a command on the GPU Node, or open a shell there; quote one with a redirect, e.g. `mise run gpu:ssh 'cat > <path>' < <file>`"
+run = "scripts/gpu.sh ssh"
+
+# ComfyUI: regenerating its lock (ADR 0007)
+
+[tasks."comfyui:lock"]
+description = "Regenerate config/requirements.txt for the ComfyUI commit in config/setup.sh, in its image on the Joined GPU Node"
+run = "scripts/comfyui-lock.sh"

@@ -43,9 +43,9 @@ apps() {
   done
 }
 
-# projects [<Application>...]: while those Applications are paused, each by 'just pause'.
+# projects [<Application>...]: while those Applications are paused, each by 'mise run pause'.
 projects() {
-  jq -n '{items: [{spec: {syncWindows: $ARGS.positional | map({kind: "deny", applications: [.], description: "just pause"})}}]}' \
+  jq -n '{items: [{spec: {syncWindows: $ARGS.positional | map({kind: "deny", applications: [.], description: "mise run pause"})}}]}' \
     --args "$@" | kc_answers -n argocd get appprojects -o json
 }
 
@@ -104,7 +104,7 @@ comfyui: synced at 0123456" ]]
 @test "resume: still paused: fails before waiting, naming it" {
   projects comfyui
   run settle_resume comfyui
-  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: comfyui; 'just resume <name>' each first" ]]
+  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: comfyui; 'mise run resume <name>' each first" ]]
   ! grep -qF -- "$APPS" "$KC_CALLS"
 }
 
@@ -162,7 +162,7 @@ platform: refresh not taken yet" ]]
 @test "track: any Application paused: fails before waiting, naming it" {
   projects comfyui
   run settle_track "$main_commit"
-  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: comfyui; 'just resume <name>' each first" ]]
+  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: comfyui; 'mise run resume <name>' each first" ]]
   ! grep -qF -- "$APPS" "$KC_CALLS"
 }
 
@@ -205,7 +205,7 @@ cilium: synced at 0123456" ]]
   gitops_applicationsets() { echo platform; }
   projects cilium
   run settle_new_lab "$main_commit"
-  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: cilium; 'just resume <name>' each first" ]]
+  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: cilium; 'mise run resume <name>' each first" ]]
   ! grep -qF -- "$APPSETS" "$KC_CALLS"
 }
 
@@ -288,7 +288,7 @@ the Lab's API isn't answering" ]]
   demos
   projects podinfo cilium
   run settle_demos on
-  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: podinfo; 'just resume <name>' each first" ]]
+  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: podinfo; 'mise run resume <name>' each first" ]]
   ! grep -qF -- "$APPS" "$KC_CALLS"
 }
 
@@ -340,7 +340,7 @@ alloy: synced at 0123456" ]]
   apps "$(app cilium)" "$(app comfyui workloads)"
   projects cilium comfyui
   run settle_join
-  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: cilium; 'just resume <name>' each first" ]]
+  [[ $status -eq 1 && $output == *"error: paused, so they'd never be Settled: cilium; 'mise run resume <name>' each first" ]]
   ! grep -qF -- "$DAEMONSETS" "$KC_CALLS"
 }
 

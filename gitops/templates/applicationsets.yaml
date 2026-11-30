@@ -143,7 +143,7 @@ spec:
           chart: '{{`{{.chart}}`}}'
           targetRevision: '{{`{{.version}}`}}'
           helm:
-            # The release `just up` installs with, for the components it bootstraps.
+            # The release `mise run up` installs with, for the components it bootstraps.
             releaseName: '{{`{{.path.basename}}`}}'
             valueFiles:
               - '$values/{{`{{.path.path}}`}}/values.yaml'

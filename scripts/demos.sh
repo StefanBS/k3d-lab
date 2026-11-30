@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Adds the Demos to the running Lab, or removes them, without rebuilding it, and stops
 # once their Applications are Settled, or gone with their namespaces.
-# Usage: demos.sh on|off. `just up --demos` builds a Lab with them from the start.
+# Usage: demos.sh on|off. `mise run up --demos` builds a Lab with them from the start.
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-(($# == 1)) && [[ $1 == on || $1 == off ]] || die "usage: just demos on|off"
+(($# == 1)) && [[ $1 == on || $1 == off ]] || die "usage: mise run demos on|off"
 if [[ $1 == on ]]; then demos=true; else demos=false; fi
 
 need_root_application

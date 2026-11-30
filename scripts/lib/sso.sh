@@ -14,7 +14,7 @@ sso_secret_clients() {
 # signs its session cookie with it (platform/oauth2-proxy/).
 SSO_COOKIE_CLIENT=oauth2-proxy
 
-# Where the Secret Store keeps the Lab login's password, under lab/: `just host setup`
+# Where the Secret Store keeps the Lab login's password, under lab/: `mise run host:setup`
 # generates it, once.
 SSO_LOGIN_SECRET=platform/sso/login
 

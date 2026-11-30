@@ -1,6 +1,6 @@
 # Observability
 
-Alloy, Prometheus, Loki, Tempo and Grafana, with kube-state-metrics, node-exporter and Grafana's dashboards, are the Feature `observability`, which `just up --without observability` leaves out. The Prometheus-operator CRDs stay, since other charts ship ServiceMonitors and PodMonitors.
+Alloy, Prometheus, Loki, Tempo and Grafana, with kube-state-metrics, node-exporter and Grafana's dashboards, are the Feature `observability`, which `mise run up --without observability` leaves out. The Prometheus-operator CRDs stay, since other charts ship ServiceMonitors and PodMonitors.
 
 ## Metrics
 

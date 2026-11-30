@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The image's half of `just comfyui lock` (scripts/comfyui-lock.sh, ADR 0007). Runs
+# The image's half of `mise run comfyui:lock` (scripts/comfyui-lock.sh, ADR 0007). Runs
 # inside ComfyUI's ROCm PyTorch image on the GPU Node, never on the Host: the Host sends
 # it over stdin after scripts/remote/gpu-node.sh, whose run subcommand starts the image,
 # and the current lock after it.

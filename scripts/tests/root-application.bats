@@ -145,7 +145,7 @@ without() {
 @test "need_feature: fails while the Lab is built without the Feature, saying why, and passes while it has it" {
   without '{"revision": "main", "without": ["admission-policy", "gpu"]}' >/dev/null
   run need_feature gpu "the GPU Node can't join it"
-  [[ $status -eq 1 && $output == "error: the Lab is built without gpu, so the GPU Node can't join it; 'just down', then a 'just up' that keeps gpu, builds one with it" ]]
+  [[ $status -eq 1 && $output == "error: the Lab is built without gpu, so the GPU Node can't join it; 'mise run down', then a 'mise run up' that keeps gpu, builds one with it" ]]
   without '{"revision": "main", "without": ["admission-policy"]}' >/dev/null
   run need_feature gpu "the GPU Node can't join it"
   [[ $status -eq 0 && -z $output ]]
@@ -162,7 +162,7 @@ without() {
 
 @test "need_root_application: passes while the Lab has it, and fails without it" {
   run need_root_application
-  [[ $status -eq 1 && $output == "error: the Lab has no root Application; run 'just down', then 'just up'" ]]
+  [[ $status -eq 1 && $output == "error: the Lab has no root Application; run 'mise run down', then 'mise run up'" ]]
   kc_answers -n argocd get application/root <<<"application.argoproj.io/root"
   run need_root_application
   [[ $status -eq 0 ]]

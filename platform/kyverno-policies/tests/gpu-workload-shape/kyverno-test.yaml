@@ -1,4 +1,4 @@
-# Good and bad objects for gpu-workload-shape: `just lint` checks that each gets the
+# Good and bad objects for gpu-workload-shape: `mise run lint` checks that each gets the
 # result below.
 apiVersion: cli.kyverno.io/v1alpha1
 kind: Test

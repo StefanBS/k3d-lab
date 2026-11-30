@@ -9,11 +9,9 @@
 !/AGENTS.md
 !/CODING_STANDARDS.md
 !/CONTEXT.md
-!/Justfile
 !/README.md
 !/docs/
 !/gitops/
-!/just/
 !/k3d/
 !/mise.toml
 !/platform/

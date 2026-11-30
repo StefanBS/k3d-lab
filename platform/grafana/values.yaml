@@ -1,6 +1,6 @@
 # Anyone can look without logging in; changing things takes the Lab login, through Dex
 # (auth.generic_oauth, below). Grafana's own admin stays as the Break-glass login, which ESO
-# generates into the Secret named here (extraObjects, below). `just creds` prints both.
+# generates into the Secret named here (extraObjects, below). `mise run creds` prints both.
 admin:
   existingSecret: grafana-admin
 grafana.ini:
@@ -83,7 +83,7 @@ envValueFrom:
     secretKeyRef:
       name: grafana-sso
       key: client-secret
-# The Lab CA, which `just up` puts in this namespace.
+# The Lab CA, which `mise run up` puts in this namespace.
 extraConfigmapMounts:
   - name: lab-ca
     configMap: lab-ca

@@ -1,12 +1,12 @@
-# Chainsaw's settings for `just verify` (ADR 0004). Each folder here is one check.
+# Chainsaw's settings for `mise run verify` (ADR 0004). Each folder here is one check.
 apiVersion: chainsaw.kyverno.io/v1alpha2
 kind: Configuration
 metadata:
   name: verify
 spec:
   # Chainsaw's defaults (5s for exec) are too short for waiting on pods and probes.
-  # on-ready-nodes.sh gives each node up to 1m, one after another. Right after `just
-  # up`, with every check starting at once, the API server can take more than apply's
+  # on-ready-nodes.sh gives each node up to 1m, one after another. Right after `mise
+  # run up`, with every check starting at once, the API server can take more than apply's
   # 5s to create a plain Service. Deleting a crashed run's leftovers can take longer than
   # delete's 15s on a pod with a grace period.
   timeouts:

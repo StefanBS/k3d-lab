@@ -17,7 +17,7 @@ LAB_BELOW_CONFIG=$LAB_BELOW_DIR/below.conf
 record_pressure() {
   [[ -z ${LAB_BELOW_RECORDING:-} ]] || return 0
   if ! command -v below >/dev/null; then
-    log "warning: below isn't installed, so this run records no pressure; see 'just doctor'"
+    log "warning: below isn't installed, so this run records no pressure; see 'mise run doctor'"
     return 0
   fi
   # Two recorders would write to the same store, as when verify runs beside up.

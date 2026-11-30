@@ -81,7 +81,7 @@ spec:
           volumeMounts:
             - {name: lab-ca, mountPath: /etc/lab-ca}
       volumes:
-        # `just up` makes it.
+        # `mise run up` makes it.
         - name: lab-ca
           configMap: {name: lab-ca}
 ---

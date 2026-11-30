@@ -78,7 +78,7 @@ spec:
       selfHeal: true
     syncOptions:
       - RespectIgnoreDifferences=true
-  # The sync windows that 'just pause' adds to a project stay, until 'just resume'. Git
+  # The sync windows that 'mise run pause' adds to a project stay, until 'mise run resume'. Git
   # sets none, so the whole list is left to the Lab: a window added in Git would not apply.
   ignoreDifferences:
     - group: argoproj.io
@@ -105,7 +105,7 @@ lab_without() {
 # For the scripts that patch the root Application, which up.sh creates last.
 need_root_application() {
   need_lab
-  kc -n argocd get application/root >/dev/null 2>&1 || die "the Lab has no root Application; run 'just down', then 'just up'"
+  kc -n argocd get application/root >/dev/null 2>&1 || die "the Lab has no root Application; run 'mise run down', then 'mise run up'"
 }
 # root_application_track <branch or tag>: makes it the Lab's Tracked revision.
 root_application_track() { root_application_change --revision "$1"; }
@@ -133,7 +133,7 @@ need_feature() {
   local left_out
   left_out=$(root_application_without) || exit 1
   ! feature_left_out "$1" "$left_out" ||
-    die "the Lab is built without $1, so $2; 'just down', then a 'just up' that keeps $1, builds one with it"
+    die "the Lab is built without $1, so $2; 'mise run down', then a 'mise run up' that keeps $1, builds one with it"
 }
 # tracked_commit: prints the commit LAB_REPO has now for the root Application's Tracked
 # revision, the one every Application is Settled at. Fails as pushed_commit does.

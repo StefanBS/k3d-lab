@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Points the running Lab at another pushed branch or tag, as `just up` would have built
+# Points the running Lab at another pushed branch or tag, as `mise run up` would have built
 # it, without rebuilding it, and stops once every Application has synced it.
 # Usage: track.sh [<branch or tag>] [--debug]. By default, the branch checked out here,
 # since verify runs the checks from this checkout (see up.sh).
@@ -10,7 +10,7 @@ source "$(dirname "$0")/lib.sh"
 # shellcheck source=lib/run-diagnostics.sh
 source "$(dirname "$0")/lib/run-diagnostics.sh"
 
-usage="usage: just track [<branch or tag>] [--debug]"
+usage="usage: mise run track [<branch or tag>] [--debug]"
 revision=''
 debug=''
 for arg; do

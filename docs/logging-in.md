@@ -1,6 +1,6 @@
 # Logging in
 
-One login, the **Lab login**, opens ArgoCD, Grafana, the Rollouts dashboard and Hubble UI ([ADR 0013](adr/0013-single-sign-on-is-a-standalone-dex-with-the-lab-login-in-the-secret-store.md)). It's `lab@lab.localhost`, with a password that `just host setup` generated once into the Secret Store, so it's the same in every Lab. `just creds` prints it.
+One login, the **Lab login**, opens ArgoCD, Grafana, the Rollouts dashboard and Hubble UI ([ADR 0013](adr/0013-single-sign-on-is-a-standalone-dex-with-the-lab-login-in-the-secret-store.md)). It's `lab@lab.localhost`, with a password that `mise run host:setup` generated once into the Secret Store, so it's the same in every Lab. `mise run creds` prints it.
 
 [Dex](https://dexidp.io) (`platform/dex/`) signs it in, at https://sso.lab.localhost. Its config is in Git with no secret in it, and ESO gives it the password's hash and each client's secret from the Secret Store. It runs as one replica, which keeps its signing keys, the logins in progress and its sessions as custom resources in the namespace `sso`, so a restart keeps them. Those go with the Lab.
 
@@ -8,7 +8,7 @@ You type it once. Dex remembers the browser for a day, with its cookie `dex_sess
 
 A UI uses Dex in one of two ways:
 
-- **ArgoCD and Grafana speak OIDC themselves.** Each has a "Lab" button on its login page, and gives the Lab login its admin role. Each one's own admin login stays, as its **Break-glass login**, new with every Lab, for when Dex is down: `just creds` prints those too. Grafana still lets anyone look without logging in.
+- **ArgoCD and Grafana speak OIDC themselves.** Each has a "Lab" button on its login page, and gives the Lab login its admin role. Each one's own admin login stays, as its **Break-glass login**, new with every Lab, for when Dex is down: `mise run creds` prints those too. Grafana still lets anyone look without logging in.
 - **The Rollouts dashboard and Hubble UI have no login of their own**, so the Gateway asks [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) (`platform/oauth2-proxy/`) about every request to them, through an `ExternalAuth` filter on their HTTPRoutes. Its cookie is for `.lab.localhost`, so one sign-in opens both. They have no Break-glass login.
 
 ComfyUI has no login.

@@ -7,7 +7,7 @@ metadata:
 servers: 1
 agents: 1
 image: rancher/k3s:v1.37.2-k3s1
-# Created by `just up` beforehand: fixed subnet, routable from the GPU Node (ADR 0002).
+# Created by `mise run up` beforehand: fixed subnet, routable from the GPU Node (ADR 0002).
 network: k3d-lab
 kubeAPI:
   hostIP: 127.0.0.1

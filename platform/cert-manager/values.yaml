@@ -1,6 +1,6 @@
 crds:
   enabled: true
-# Signs with the Lab CA, which `just up` loads into this namespace as the Secret lab-ca
+# Signs with the Lab CA, which `mise run up` loads into this namespace as the Secret lab-ca
 # (ADR 0003). A Certificate asks for it with issuerRef {kind: ClusterIssuer, name: lab-ca}.
 # Wave 1 waits for cert-manager's webhook, which must admit it.
 extraObjects:

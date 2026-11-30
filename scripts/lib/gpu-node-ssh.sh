@@ -3,7 +3,7 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034  # the variables here are used by the scripts that source this file
 
-# The key the Host logs in to the GPU Node with, as k3dlab (just gpu wizard).
+# The key the Host logs in to the GPU Node with, as k3dlab (mise run gpu:wizard).
 GPU_NODE_SSH_KEY=$HOME/.ssh/k3d-lab_ed25519
 
 # ssh to the GPU Node as k3dlab. Never prompts and gives up quickly, so a GPU Node

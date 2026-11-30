@@ -2,7 +2,7 @@
 # after lib.sh, which gives it below.sh, by up.sh, track.sh and verify.sh, and on its own
 # by scripts/tests/, so it sets no shell options and runs nothing when sourced.
 # A Debugging run hands two variables over to the verify it ends with, through the
-# environment, since `just verify` takes no such argument:
+# environment, since `mise run verify` takes no such argument:
 # - LAB_RUN_SINCE (start_run_clock): from when the run's work counts, as Docker's --since
 #   takes it.
 # - LAB_BELOW_RECORDING (below.sh's record_pressure): set while below records the Pressure.
@@ -106,14 +106,14 @@ run_since() {
   printf '%s\n' "${LAB_RUN_SINCE:-$1}"
 }
 
-# report_run <recipe> <debug>: the EXIT trap of up and track, set once the run starts to
+# report_run <task> <debug>: the EXIT trap of up and track, set once the run starts to
 # change the Lab, so a run that refuses to start says only why. debug is non-empty for a
 # Debugging run, which by then has handed over to verify if it succeeded: exec keeps no
 # trap. A run that failed says what may have stalled k3s.
 report_run() {
   local status=$?
   if ((status == 0)); then
-    [[ -z ${LAB_RUN_SINCE:-} ]] || diagnose_server succeeded "$LAB_RUN_SINCE" "the run succeeded anyway, and 'just verify' checks the Lab"
+    [[ -z ${LAB_RUN_SINCE:-} ]] || diagnose_server succeeded "$LAB_RUN_SINCE" "the run succeeded anyway, and 'mise run verify' checks the Lab"
     return 0
   fi
   # Stopped by a signal, such as Ctrl-C: nothing went wrong to diagnose.
@@ -123,5 +123,5 @@ report_run() {
   else
     warn_if_short_on_memory "that may be why it failed"
   fi
-  [[ -n $2 ]] || log "For the next attempt, 'just $1 --debug' records the Pressure and runs every check"
+  [[ -n $2 ]] || log "For the next attempt, 'mise run $1 --debug' records the Pressure and runs every check"
 }

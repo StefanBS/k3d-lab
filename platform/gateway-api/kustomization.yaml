@@ -1,5 +1,5 @@
 # The Gateway API CRDs, at the version Cilium supports (its Gateway API docs name it).
-# `just up` applies these before installing Cilium, which only runs its Gateway
+# `mise run up` applies these before installing Cilium, which only runs its Gateway
 # controller if the CRDs exist when it starts. The experimental channel, the only one
 # with HTTPRoute's ExternalAuth filter, which single sign-on needs (ADR 0013). k3s
 # installs none of its own (k3d/cluster.yaml).
