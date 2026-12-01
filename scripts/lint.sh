@@ -305,13 +305,8 @@ render_application workloads/rollouts-demo '.isolation = "strict"'
 report_problems "a Workload's Application gets the same-namespace allow, unless it's isolation: strict" \
   same_namespace_source_problems workloads/rollouts-demo "$unisolated_application" "$(copy_render strict-application)"
 lint_rendering gitops render_gitops
-gitops_without_demos=$(copy_render gitops)
-lint_rendering "gitops with the Demos" render_gitops --set demos=true
-report_problems "the workloads ApplicationSet leaves the Demos out, unless the Lab has its Demos" \
-  demos_selector_problems "$gitops_without_demos" "$(copy_render gitops-demos)"
-lint_rendering "gitops without every Feature" render_gitops --set-json "without=$(features_json)"
-report_problems "every ApplicationSet leaves out the Features a Lab is built without, and only those" \
-  features_selector_problems "$gitops_without_demos" "$(copy_render gitops-without)"
+report_problems "a Lab has each component once, and leaves out the Demos and Features it's built without, and only those, with an Application in each Wave" \
+  composition_problems
 
 # Every fact the scripts read from the Platform's values, so a renamed value fails
 # here rather than in the middle of `mise run up`.

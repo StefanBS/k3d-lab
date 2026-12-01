@@ -73,10 +73,13 @@ install_component() {
 }
 
 lab_exists && die "a Lab already exists; run 'mise run down' first"
-for feature in "${features_out[@]}"; do
-  mapfile -t dirs < <(feature_dirs "$feature")
-  log "Leaving out $feature (${dirs[*]##*/}), as $without_from asks"
-done
+if ((${#features_out[@]})); then
+  # The Applications a Lab with every Feature has, and this one doesn't.
+  every=$(lab_applications "$demos") || exit 1
+  kept=$(lab_applications "$demos" "${features_out[@]}") || exit 1
+  left_out_names=$(comm -23 <(cut -d' ' -f2 <<<"$every" | sort) <(cut -d' ' -f2 <<<"$kept" | sort) | sed 's|.*/||' | paste -sd' ')
+  log "Leaving out ${features_out[*]} ($left_out_names), as $without_from asks"
+fi
 if [[ -n $debug ]] && ((${#features_out[@]})); then
   warn "a debugging run without ${features_out[*]} doesn't test all of Git"
   [[ -z $lacking ]] || warn "it builds no Demos, since they need what it leaves out: ${lacking//$'\n'/; }"

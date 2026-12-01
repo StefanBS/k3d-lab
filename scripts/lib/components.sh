@@ -57,8 +57,6 @@ component_feature() { yq '.feature // ""' "$LAB_ROOT/$1/component.yaml"; }
 # The Features, the sets of components a Lab can be built without, as gitops/values.yaml
 # lists them, one per line.
 features() { yq '.features[]' "$LAB_ROOT/gitops/values.yaml"; }
-# The Features as a JSON array, for a chart value or a jq argument.
-features_json() { yq -o json -I0 '.features' "$LAB_ROOT/gitops/values.yaml"; }
 
 # feature_left_out <Feature> <the Features left out, one per line>: whether a Lab built
 # without those leaves that Feature out. No Feature, a component's that's in none, never is.
@@ -67,15 +65,6 @@ feature_left_out() { [[ -n $1 ]] && grep -qxF -- "$1" <<<"$2"; }
 # gpu_feature: the Feature the GPU's device plugin is in, which a Lab needs before the GPU
 # Node can join it.
 gpu_feature() { component_feature platform/amd-gpu; }
-
-# feature_dirs <feature>: the component folders in that Feature, as component_dirs prints
-# them.
-feature_dirs() {
-  local dir
-  while read -r dir; do
-    if [[ $(component_feature "$dir") == "$1" ]]; then echo "$dir"; fi
-  done < <(component_dirs)
-}
 
 # component_needs <group>/<name>: the Features a Demo needs, one per line, or nothing. A
 # Lab built without one of them can't have its Demos.
@@ -140,7 +129,6 @@ components_problems() {
   [[ -z $duplicates ]] || echo "component names used twice: $(paste -sd' ' <<<"$duplicates")"
   known=$(features)
   for dir in "${dirs[@]}"; do _component_problems "$dir" "$known"; done
-  _waves_problems "${dirs[@]}"
   _features_problems "$known"
   for namespace in $(yq '.platformNamespaces[]' "$LAB_ROOT/gitops/values.yaml" | sort | uniq -d); do
     echo "gitops/values.yaml: platformNamespaces lists $namespace twice"
@@ -159,38 +147,6 @@ _features_problems() {
   for feature in $(yq '.without[]' "$LAB_ROOT/gitops/values.yaml"); do
     grep -qxF -- "$feature" <<<"$known" || echo "gitops/values.yaml: without names $feature, which isn't one of its features"
   done
-}
-
-# _waves_problems <group>/<name>...: the root Application's sync would wait forever for an
-# ApplicationSet with no component to be Healthy (platform/argocd/values.yaml), so each
-# Wave gitops/values.yaml lists has a Platform component. So does the Platform's last
-# ApplicationSet, which gets the components that set no Wave. Each keeps one in no
-# Feature, which a Lab built without every Feature still has.
-_waves_problems() {
-  local dir wave waves=() kept=() last=false last_kept=false
-  for dir; do
-    [[ $dir == platform/* ]] || continue
-    wave=$(component_wave "$dir")
-    if [[ -n $wave ]]; then
-      waves+=("$wave")
-      [[ -n $(component_feature "$dir") ]] || kept+=("$wave")
-    else
-      last=true
-      [[ -n $(component_feature "$dir") ]] || last_kept=true
-    fi
-  done
-  for wave in $(yq '.platformWaves[]' "$LAB_ROOT/gitops/values.yaml"); do
-    if [[ " ${waves[*]} " != *" $wave "* ]]; then
-      echo "gitops/values.yaml: no Platform component is in the Wave $wave"
-    elif [[ " ${kept[*]} " != *" $wave "* ]]; then
-      echo "gitops/values.yaml: every Platform component in the Wave $wave is in a Feature, which leaves its ApplicationSet with none in a Lab without them"
-    fi
-  done
-  if [[ $last != true ]]; then
-    echo "gitops/values.yaml: every Platform component sets a Wave, which leaves the Platform's last ApplicationSet with none"
-  elif [[ $last_kept != true ]]; then
-    echo "gitops/values.yaml: every Platform component that sets no Wave is in a Feature, which leaves the Platform's last ApplicationSet with none in a Lab without them"
-  fi
 }
 
 # _component_problems <group>/<name> <the Features, one per line>: the ApplicationSets

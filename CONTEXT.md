@@ -80,6 +80,10 @@ _Avoid_: application, app (clashes with ArgoCD's `Application`)
 A Workload that exists to show a Platform component working, not to be used. A Lab has its Demos only when asked for.
 _Avoid_: example, sample, showcase
 
+**Composition**:
+The Applications a Lab has, given whether it has its Demos and which Features it's built without. The ApplicationSets decide it; the scripts and lint ask `lab_applications` rather than deciding it again.
+_Avoid_: inventory, manifest
+
 **GPU Workload**:
 A Workload that requests the GPU Node's GPU (`amd.com/gpu`) and tolerates its taint, so it runs only on the GPU Node, and only while it's Joined.
 _Avoid_: GPU job, GPU app
