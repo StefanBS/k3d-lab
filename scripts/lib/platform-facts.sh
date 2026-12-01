@@ -32,13 +32,35 @@ declare -gA PLATFORM_FACTS=(
   [cilium.server-ip]='platform/cilium/values.yaml|.k8sServiceHost'
   [comfyui.host]='workloads/comfyui/comfyui.yaml|select(.kind == "HTTPRoute") | .spec.hostnames[0]'
   [rollouts-demo.host]='workloads/rollouts-demo/rollout.yaml|select(.kind == "HTTPRoute") | .spec.hostnames[0]'
+  # What schedules onto the GPU Node: its label, as <key>=<value>, in each nodeSelector
+  # that picks it, and its taint, as <key>:<effect>, in each toleration of it.
+  [amd-gpu.gpu-node-label]='platform/amd-gpu/values.yaml|.node_selector | with_entries(select(.value != null)) | to_entries[0] | .key + "=" + .value'
+  [amd-gpu.gpu-node-taint]='platform/amd-gpu/values.yaml|.tolerations[] | select(.effect == "NoSchedule") | .key + ":" + .effect'
+  [comfyui.gpu-node-label]='workloads/comfyui/comfyui.yaml|select(.kind == "DaemonSet") | .spec.template.spec.nodeSelector | to_entries[0] | .key + "=" + .value'
+  [comfyui.gpu-node-taint]='workloads/comfyui/comfyui.yaml|select(.kind == "DaemonSet") | .spec.template.spec.tolerations[] | select(.effect == "NoSchedule") | .key + ":" + .effect'
+  [cilium.gpu-node-taint]='platform/cilium/values.yaml|.tolerations[] | select(.effect == "NoSchedule") | .key + ":" + .effect'
+  [node-exporter.gpu-node-taint]='platform/node-exporter/values.yaml|.tolerations[] | select(.effect == "NoSchedule") | .key + ":" + .effect'
+  [alloy.gpu-node-taint]='platform/alloy/values.yaml|.controller.tolerations[] | select(.effect == "NoSchedule") | .key + ":" + .effect'
+  # The policy that refuses a GPU Workload without them (\x27 is a quote, in yq's regex).
+  [kyverno-policies.gpu-node-label]='platform/kyverno-policies/gpu-workload-shape.yaml|.spec.validations[].expression | capture("nodeSelector\[\x27(?P<k>[^\x27]+)\x27\] == \x27(?P<v>[^\x27]+)\x27") | .k + "=" + .v'
+  [kyverno-policies.gpu-node-taint]='platform/kyverno-policies/gpu-workload-shape.yaml|.spec.validations[].expression | capture("t\.key == \x27(?P<k>[^\x27]+)\x27.*t\.effect == \x27(?P<e>[^\x27]+)\x27") | .k + ":" + .e'
 )
-# The facts that Git can't read from here, so they repeat a constant of lib/lab.sh: each
-# fact's constant, by name. lint checks they match.
+# The facts that Git can't read from here, so they repeat a constant of scripts/lib/: each
+# fact's constant, by name. lint checks they match, so renaming the GPU Node's label or
+# taint in nodes.sh can't leave a copy that no longer schedules onto it.
 declare -gA PLATFORM_PINNED_FACTS=(
   [eso.gateway-ip]=LAB_GATEWAY
   [cilium.server-ip]=LAB_SERVER_IP
   [sso.server-ip]=LAB_SERVER_IP
+  [amd-gpu.gpu-node-label]=GPU_NODE_LABEL
+  [comfyui.gpu-node-label]=GPU_NODE_LABEL
+  [kyverno-policies.gpu-node-label]=GPU_NODE_LABEL
+  [amd-gpu.gpu-node-taint]=GPU_NODE_TAINT
+  [comfyui.gpu-node-taint]=GPU_NODE_TAINT
+  [cilium.gpu-node-taint]=GPU_NODE_TAINT
+  [node-exporter.gpu-node-taint]=GPU_NODE_TAINT
+  [alloy.gpu-node-taint]=GPU_NODE_TAINT
+  [kyverno-policies.gpu-node-taint]=GPU_NODE_TAINT
 )
 
 # platform_fact <name>: prints that fact. Fails if there's no such fact, or if it

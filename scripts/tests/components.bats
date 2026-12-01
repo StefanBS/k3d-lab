@@ -221,6 +221,13 @@ workloads/rollouts-demo/component.yaml: 'needs' names tracing, which isn't one o
 workloads/web-demo/component.yaml: 'needs' is a list of Features" "$(components_problems)"
 }
 
+@test "a Demo in a Feature: names it, since only its needs keep it out of a Lab" {
+  platform
+  { kustomized rollouts-demo && printf 'role: demo\nfeature: observability\n'; } |
+    component workloads/rollouts-demo kustomization.yaml
+  expect "workloads/rollouts-demo/component.yaml: a Demo sets 'needs', not 'feature'" "$(components_problems)"
+}
+
 @test "a listed Wave without a Platform component: names it" {
   { chart cilium kube-system && echo 'wave: controllers'; } | component platform/cilium values.yaml
   chart grafana monitoring | component platform/grafana values.yaml

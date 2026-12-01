@@ -241,6 +241,13 @@ _component_problems() {
       done
     fi
   fi
+  # A Demo says what it depends on with `needs`, never by being in a Feature: the
+  # ApplicationSets would leave it out of a Lab built without that Feature, while
+  # `mise run demos on` checks only its needs, so it would wait for an Application that
+  # never comes.
+  if [[ -n $(component_feature "$dir") && $(yq '.role' "$component") == demo ]]; then
+    echo "$dir/component.yaml: a Demo sets 'needs', not 'feature'"
+  fi
   # Optional, and only a Workload's: the workloads ApplicationSet labels its namespace by
   # `isolation`, and leaves a `role: demo` out of a Lab that wasn't asked for its Demos.
   for only in isolation=strict role=demo; do
