@@ -62,5 +62,7 @@ source "$LAB_ROOT/scripts/lib/settling.sh"
 
 # shellcheck source=lib/components.sh
 source "$LAB_ROOT/scripts/lib/components.sh"
+# shellcheck source=lib/composition.sh
+source "$LAB_ROOT/scripts/lib/composition.sh"
 # shellcheck source=lib/platform-facts.sh
 source "$LAB_ROOT/scripts/lib/platform-facts.sh"

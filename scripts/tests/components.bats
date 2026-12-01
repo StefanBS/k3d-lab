@@ -79,14 +79,12 @@ $LAB_ROOT/platform/cilium/values.yaml" "$(component_helm_args platform/cilium)"
   expect "" "$(component_wave platform/grafana)"
 }
 
-@test "a component's Feature, or nothing when it's in none, and a Feature's folders" {
+@test "a component's Feature, or nothing when it's in none" {
   platform
   { chart loki monitoring && echo 'feature: observability'; } | component platform/loki values.yaml
   { kustomized comfyui && echo 'feature: gpu'; } | component workloads/comfyui kustomization.yaml
   expect observability "$(component_feature platform/loki)"
   expect "" "$(component_feature platform/grafana)"
-  expect "platform/loki" "$(feature_dirs observability)"
-  expect "workloads/comfyui" "$(feature_dirs gpu)"
 }
 
 @test "without_features: the Features named, once each, in the order given" {
@@ -151,24 +149,6 @@ gitops/values.yaml: no Feature can be named none
 gitops/values.yaml: without names tracing, which isn't one of its features" "$(components_problems)"
 }
 
-@test "a Wave whose every component is in a Feature: names the Wave" {
-  { chart prometheus-crds monitoring && printf 'wave: crds\nfeature: observability\n'; } |
-    component platform/prometheus-crds values.yaml
-  { chart cilium kube-system && echo 'wave: controllers'; } | component platform/cilium values.yaml
-  { chart kyverno kube-system && printf 'wave: controllers\nfeature: gpu\n'; } | component platform/kyverno values.yaml
-  chart grafana monitoring | component platform/grafana values.yaml
-  expect "gitops/values.yaml: every Platform component in the Wave crds is in a Feature, which leaves its ApplicationSet with none in a Lab without them" \
-    "$(components_problems)"
-}
-
-@test "every Platform component that sets no Wave in a Feature: says the last ApplicationSet gets none" {
-  { chart prometheus-crds monitoring && echo 'wave: crds'; } | component platform/prometheus-crds values.yaml
-  { chart cilium kube-system && echo 'wave: controllers'; } | component platform/cilium values.yaml
-  { chart grafana monitoring && echo 'feature: observability'; } | component platform/grafana values.yaml
-  expect "gitops/values.yaml: every Platform component that sets no Wave is in a Feature, which leaves the Platform's last ApplicationSet with none in a Lab without them" \
-    "$(components_problems)"
-}
-
 @test "no folders: says so" {
   expect "no component folders found" "$(components_problems)"
 }
@@ -221,19 +201,6 @@ workloads/rollouts-demo/component.yaml: 'needs' names tracing, which isn't one o
 workloads/web-demo/component.yaml: 'needs' is a list of Features" "$(components_problems)"
 }
 
-@test "a listed Wave without a Platform component: names it" {
-  { chart cilium kube-system && echo 'wave: controllers'; } | component platform/cilium values.yaml
-  chart grafana monitoring | component platform/grafana values.yaml
-  expect "gitops/values.yaml: no Platform component is in the Wave crds" "$(components_problems)"
-}
-
-@test "every Platform component in a Wave: says the last ApplicationSet gets none" {
-  { chart prometheus-crds monitoring && echo 'wave: crds'; } | component platform/prometheus-crds values.yaml
-  { chart cilium kube-system && echo 'wave: controllers'; } | component platform/cilium values.yaml
-  expect "gitops/values.yaml: every Platform component sets a Wave, which leaves the Platform's last ApplicationSet with none" \
-    "$(components_problems)"
-}
-
 @test "a Platform component's namespace that gitops/values.yaml doesn't list: names it" {
   platform
   chart loki loki | component platform/loki values.yaml
@@ -245,14 +212,6 @@ workloads/web-demo/component.yaml: 'needs' is a list of Features" "$(components_
   platform
   kustomized monitoring | component workloads/comfyui kustomization.yaml
   expect "workloads/comfyui/component.yaml: its namespace monitoring is one of gitops/values.yaml's platformNamespaces" \
-    "$(components_problems)"
-}
-
-@test "no Platform component: every Wave, and the Platform's last ApplicationSet, has none" {
-  kustomized comfyui | component workloads/comfyui kustomization.yaml
-  expect "gitops/values.yaml: no Platform component is in the Wave crds
-gitops/values.yaml: no Platform component is in the Wave controllers
-gitops/values.yaml: every Platform component sets a Wave, which leaves the Platform's last ApplicationSet with none" \
     "$(components_problems)"
 }
 

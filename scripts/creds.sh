@@ -21,10 +21,11 @@ hubble_url=https://$(platform_fact hubble.host)
 lab_password=$(secret_store_bao kv get -mount=lab -field=password "$SSO_LOGIN_SECRET" </dev/null)
 # The Break-glass logins. ArgoCD generates its own at install, and keeps it in this Secret.
 argocd_password=$(kc -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)
-# The root Application says which Features the Lab was built without.
-left_out=$(root_application_without)
-# Usage: has_feature_of <group>/<name>: whether the Lab has the component's Feature.
-has_feature_of() { ! feature_left_out "$(component_feature "$1")" "$left_out"; }
+# The root Application says which Features the Lab was built without. The Demos don't
+# matter here: no UI below is a Demo's.
+left_out=$(root_application_without) || exit 1
+# shellcheck disable=SC2086 # one Feature per word
+applications=$(lab_applications false $left_out) || exit 1
 
 echo "The Lab login, which opens every UI below:"
 printf '  %-17s %s\n' USER PASSWORD "$(platform_fact sso.login)" "$lab_password"
@@ -34,13 +35,13 @@ echo
 echo "Each UI, with its Break-glass login, for when the Lab login can't be used:"
 uis=(ArgoCD "$argocd_url" admin "$argocd_password")
 # Grafana and the Rollouts dashboard are only in a Lab with their Features.
-if has_feature_of platform/grafana; then
+if lab_has platform/grafana <<<"$applications"; then
   # ESO generates Grafana's.
   grafana_login=$(kc -n "$grafana_ns" get secret "$grafana_secret" -o json)
   uis+=(Grafana "$grafana_url"
     "$(yq -p json '.data["admin-user"] | @base64d' <<<"$grafana_login")"
     "$(yq -p json '.data["admin-password"] | @base64d' <<<"$grafana_login")")
 fi
-if has_feature_of platform/argo-rollouts; then uis+=(Rollouts "$rollouts_url" - -); fi
+if lab_has platform/argo-rollouts <<<"$applications"; then uis+=(Rollouts "$rollouts_url" - -); fi
 uis+=(Hubble "$hubble_url" - -)
 printf '  %-9s %-31s %-6s %s\n' UI URL USER PASSWORD "${uis[@]}"
