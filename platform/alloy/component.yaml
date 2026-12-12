@@ -1,7 +1,7 @@
 # Where this Platform component's chart comes from.
 chart: alloy
 repoURL: https://grafana.github.io/helm-charts
-version: 1.16.0
+version: 1.16.1
 namespace: monitoring
 # A Lab can be built without it (gitops/values.yaml).
 feature: observability
